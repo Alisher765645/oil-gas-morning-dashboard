@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Утренний дашборд · Добыча нефти и газа</title>
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --surface: #ffffff;
+    --surface-2: #f0f2f5;
+    --border: #e2e6ea;
+    --text: #1c2530;
+    --text-muted: #6b7682;
+    --accent: #2563eb;
+    --green: #1aa863;
+    --green-bg: #e6f7ee;
+    --yellow: #d99b00;
+    --yellow-bg: #fdf4e0;
+    --red: #d6402c;
+    --red-bg: #fdeae7;
+    --blue: #2563eb;
+    --blue-bg: #e8effd;
+    --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.04);
+    --radius: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1217;
+      --surface: #171c23;
+      --surface-2: #1f262f;
+      --border: #2a323d;
+      --text: #e6eaef;
+      --text-muted: #8b96a3;
+      --accent: #5b8cf5;
+      --green: #2ecc82;
+      --green-bg: #14301f;
+      --yellow: #e0b341;
+      --yellow-bg: #322713;
+      --red: #f06a55;
+      --red-bg: #36190f;
+      --blue: #5b8cf5;
+      --blue-bg: #16243f;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 1px 3px rgba(0,0,0,.2);
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    padding: 20px;
+  }
+  .wrap { max-width: 1320px; margin: 0 auto; }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  header h1 { font-size: 22px; font-weight: 700; letter-spacing: -.2px; }
+  header .sub { color: var(--text-muted); font-size: 13px; margin-top: 4px; }
+  header .period {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+    box-shadow: var(--shadow);
+    white-space: nowrap;
+  }
+  header .period b { color: var(--text); font-weight: 600; }
+
+  /* Section title */
+  .section-title {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    color: var(--text-muted);
+    margin: 22px 0 10px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px;
+  }
+
+  /* KPI grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  .kpi {
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi .label { font-size: 12.5px; color: var(--text-muted); font-weight: 500; }
+  .kpi .value { font-size: 26px; font-weight: 700; margin-top: 6px; letter-spacing: -.5px; }
+  .kpi .value .unit { font-size: 13px; font-weight: 500; color: var(--text-muted); margin-left: 4px; }
+  .kpi .row { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+  .kpi .plan { font-size: 11.5px; color: var(--text-muted); }
+  .badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .badge.green { color: var(--green); background: var(--green-bg); }
+  .badge.yellow { color: var(--yellow); background: var(--yellow-bg); }
+  .badge.red { color: var(--red); background: var(--red-bg); }
+  .kpi .strip { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
+  .kpi.green .strip { background: var(--green); }
+  .kpi.yellow .strip { background: var(--yellow); }
+  .kpi.red .strip { background: var(--red); }
+
+  /* Two/three column layouts */
+  .cols { display: grid; gap: 14px; }
+  .cols.c2 { grid-template-columns: 1fr 1fr; }
+  .cols.c3 { grid-template-columns: 1.1fr 1fr 1fr; }
+  @media (max-width: 980px) { .cols.c2, .cols.c3 { grid-template-columns: 1fr; } }
+
+  .card h3 { font-size: 14px; font-weight: 600; margin-bottom: 14px; display:flex; align-items:center; justify-content:space-between;}
+  .card h3 .hint { font-size: 11.5px; font-weight: 500; color: var(--text-muted); }
+
+  /* Progress bars */
+  .progress-item { margin-bottom: 16px; }
+  .progress-item:last-child { margin-bottom: 0; }
+  .progress-item .top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+  .progress-item .top .name { color: var(--text); font-weight: 500; }
+  .progress-item .top .num { color: var(--text-muted); }
+  .progress-item .top .num b { color: var(--text); font-weight: 700; }
+  .bar { height: 9px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+  .bar > span { display: block; height: 100%; border-radius: 999px; }
+  .bar > span.green { background: var(--green); }
+  .bar > span.yellow { background: var(--yellow); }
+  .bar > span.red { background: var(--red); }
+
+  /* Chart */
+  .chart-wrap { width: 100%; }
+  svg.chart { width: 100%; height: 200px; display: block; }
+  .chart .grid-line { stroke: var(--border); stroke-width: 1; }
+  .chart .axis-label { fill: var(--text-muted); font-size: 10.5px; }
+  .chart .area { fill: var(--accent); opacity: .08; }
+  .chart .line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  .chart .dot { fill: var(--surface); stroke: var(--accent); stroke-width: 2.5; }
+  .chart .val-label { fill: var(--text); font-size: 10.5px; font-weight: 600; text-anchor: middle; }
+
+  /* Equipment */
+  .equip-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 520px){ .equip-list { grid-template-columns: 1fr; } }
+  .equip {
+    background: var(--surface-2);
+    border-radius: 8px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .equip .name { font-size: 12.5px; color: var(--text-muted); font-weight: 500; }
+  .equip .count { font-size: 18px; font-weight: 700; }
+  .equip .count small { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+  .equip .dot-status { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 5px; vertical-align: middle; }
+  .dot-status.green { background: var(--green); }
+  .dot-status.yellow { background: var(--yellow); }
+  .dot-status.red { background: var(--red); }
+
+  /* Events */
+  .events { display: flex; flex-direction: column; }
+  .event {
+    display: flex;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .event:last-child { border-bottom: none; }
+  .event .icon {
+    flex: 0 0 auto;
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+  }
+  .event.crit .icon { background: var(--red-bg); color: var(--red); }
+  .event.warn .icon { background: var(--yellow-bg); color: var(--yellow); }
+  .event.info .icon { background: var(--blue-bg); color: var(--blue); }
+  .event .body { flex: 1; min-width: 0; }
+  .event .desc { font-size: 13px; font-weight: 500; }
+  .event .meta { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+  .event .time { font-size: 12px; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  /* PPD table */
+  table.ppd { width: 100%; border-collapse: collapse; }
+  table.ppd td { padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  table.ppd tr:last-child td { border-bottom: none; }
+  table.ppd td.lbl { color: var(--text-muted); }
+  table.ppd td.val { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  table.ppd td.val small { font-weight: 500; color: var(--text-muted); font-size: 11.5px; }
+
+  footer { margin-top: 26px; color: var(--text-muted); font-size: 11.5px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>Утренний дашборд · ЦДНГ-3 «Восточный»</h1>
+      <div class="sub">Оперативная сводка добычи нефти и газа</div>
+    </div>
+    <div class="period">Период: <b id="period-from">28.06 06:00</b> — <b id="period-to">29.06 06:00</b> · обновлено <b id="updated">06:02</b></div>
+  </header>
+
+  <!-- 4.1 KPI суток -->
+  <div class="section-title">Ключевые KPI суток</div>
+  <div class="kpi-grid" id="kpi-grid"></div>
+
+  <!-- 4.2 + 4.3 -->
+  <div class="cols c2" style="margin-top:14px">
+    <div class="card">
+      <h3>Выполнение плана — июнь <span class="hint">день 29 из 30</span></h3>
+      <div id="monthly"></div>
+    </div>
+    <div class="card">
+      <h3>Тренд добычи нефти <span class="hint">7 суток, т/сут</span></h3>
+      <div class="chart-wrap" id="chart-wrap"></div>
+    </div>
+  </div>
+
+  <!-- 4.4 + 4.5 + 4.6 -->
+  <div class="cols c3" style="margin-top:14px">
+    <div class="card">
+      <h3>Статус оборудования <span class="hint">скв. фонд</span></h3>
+      <div class="equip-list" id="equip"></div>
+    </div>
+    <div class="card">
+      <h3>Оперативные события <span class="hint" id="ev-count"></span></h3>
+      <div class="events" id="events"></div>
+    </div>
+    <div class="card">
+      <h3>ППД / Закачка</h3>
+      <table class="ppd" id="ppd"></table>
+    </div>
+  </div>
+
+  <footer>
+    Источники: АСУТП промысла · СУБД геологии · ГТМ-система · Прототип v1.0 · Данные демонстрационные
+  </footer>
+
+</div>
+
+<script>
+/* ====================== ДАННЫЕ (демо) ====================== */
+/* В продуктиве заменяется на ответ API за период 06:00–06:00 (МСК) */
+
+// статус по отклонению: |dev| <= 0 в плане, <=5 жёлтый, >5 красный
+function statusByDev(dev) {
+  const a = Math.abs(dev);
+  if (a <= 1) return "green";
+  if (a <= 5) return "yellow";
+  return "red";
+}
+function fmt(n, d = 0) {
+  return n.toLocaleString("ru-RU", { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+function signed(n, d = 1) {
+  return (n >= 0 ? "+" : "−") + fmt(Math.abs(n), d);
+}
+
+/* --- 4.1 KPI суток --- */
+const kpis = [
+  { label: "Добыча нефти",      value: 4218,  unit: "т/сут",     dev: -1.8 },
+  { label: "Добыча газа",       value: 1.84,  unit: "млн м³/сут", dev: 0.5,  dec: 2 },
+  { label: "Попутная вода",     value: 9740,  unit: "м³/сут",    dev: 3.2 },
+  { label: "Обводнённость",     value: 69.8,  unit: "%",         dev: 0.4,  dec: 1 },
+  { label: "КИН (накопл.)",     value: 0.382, unit: "д.ед.",     dev: 0.0,  dec: 3 },
+  { label: "Скважины в работе", value: 184,   unit: "/ 206 фонд", dev: -2.1, isCount: true },
+];
+
+const kg = document.getElementById("kpi-grid");
+kpis.forEach(k => {
+  const st = statusByDev(k.dev);
+  const el = document.createElement("div");
+  el.className = "card kpi " + st;
+  const valStr = k.isCount ? fmt(k.value) : fmt(k.value, k.dec || 0);
+  el.innerHTML = `
+    <span class="strip"></span>
+    <div class="label">${k.label}</div>
+    <div class="value">${valStr}<span class="unit">${k.unit}</span></div>
+    <div class="row">
+      <span class="plan">откл. от плана</span>
+      <span class="badge ${st}">${signed(k.dev)} %</span>
+    </div>`;
+  kg.appendChild(el);
+});
+
+/* --- 4.2 Выполнение месячного плана --- */
+const monthly = [
+  { name: "Нефть, накоплено", fact: 121540, plan: 127000, unit: "т" },
+  { name: "Газ, накоплено",   fact: 53.1,   plan: 55.0,   unit: "млн м³", dec: 1 },
+  { name: "Бурение (план ГТМ)", fact: 8,    plan: 9,      unit: "скв." },
+];
+const mEl = document.getElementById("monthly");
+monthly.forEach(m => {
+  const pct = (m.fact / m.plan) * 100;
+  // ожидаемый темп на день 29/30 = 96.7%
+  const expected = (29 / 30) * 100;
+  const st = pct >= expected - 1 ? "green" : pct >= expected - 5 ? "yellow" : "red";
+  const div = document.createElement("div");
+  div.className = "progress-item";
+  div.innerHTML = `
+    <div class="top">
+      <span class="name">${m.name}</span>
+      <span class="num"><b>${fmt(pct,1)}%</b> · ${fmt(m.fact, m.dec||0)} / ${fmt(m.plan, m.dec||0)} ${m.unit}</span>
+    </div>
+    <div class="bar"><span class="${st}" style="width:${Math.min(pct,100)}%"></span></div>`;
+  mEl.appendChild(div);
+});
+
+/* --- 4.3 Тренд добычи нефти 7 суток --- */
+const trend = [
+  { d: "23.06", v: 4302 },
+  { d: "24.06", v: 4276 },
+  { d: "25.06", v: 4189 },
+  { d: "26.06", v: 4255 },
+  { d: "27.06", v: 4301 },
+  { d: "28.06", v: 4264 },
+  { d: "29.06", v: 4218 },
+];
+(function drawChart() {
+  const W = 560, H = 200, padL = 40, padR = 16, padT = 22, padB = 26;
+  const vals = trend.map(t => t.v);
+  const min = Math.min(...vals) - 40, max = Math.max(...vals) + 40;
+  const x = i => padL + (i * (W - padL - padR)) / (trend.length - 1);
+  const y = v => padT + (1 - (v - min) / (max - min)) * (H - padT - padB);
+
+  let grid = "", labelsY = "";
+  const ticks = 3;
+  for (let t = 0; t <= ticks; t++) {
+    const val = min + (t / ticks) * (max - min);
+    const yy = y(val);
+    grid += `<line class="grid-line" x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}"/>`;
+    labelsY += `<text class="axis-label" x="${padL - 6}" y="${yy + 3}" text-anchor="end">${Math.round(val)}</text>`;
+  }
+  const linePts = trend.map((t, i) => `${x(i)},${y(t.v)}`).join(" ");
+  const areaPts = `${padL},${H - padB} ${linePts} ${W - padR},${H - padB}`;
+  let dots = "", labelsX = "", valLabels = "";
+  trend.forEach((t, i) => {
+    dots += `<circle class="dot" cx="${x(i)}" cy="${y(t.v)}" r="3.5"/>`;
+    labelsX += `<text class="axis-label" x="${x(i)}" y="${H - 8}" text-anchor="middle">${t.d}</text>`;
+    if (i === trend.length - 1) valLabels += `<text class="val-label" x="${x(i)}" y="${y(t.v) - 10}">${t.v}</text>`;
+  });
+  document.getElementById("chart-wrap").innerHTML =
+    `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+      ${grid}
+      <polygon class="area" points="${areaPts}"/>
+      <polyline class="line" points="${linePts}"/>
+      ${dots}${labelsY}${labelsX}${valLabels}
+    </svg>`;
+})();
+
+/* --- 4.4 Статус оборудования --- */
+const equip = [
+  { name: "ЭЦН в работе",      work: 112, total: 124, st: "green" },
+  { name: "ШГН в работе",      work: 64,  total: 70,  st: "green" },
+  { name: "Скважины на ТО",    work: 6,   total: null, st: "yellow", single: true },
+  { name: "Скважины в КРС",    work: 9,   total: null, st: "yellow", single: true },
+  { name: "Длительный простой", work: 4,  total: null, st: "red", single: true, note: "> 24 ч" },
+];
+const eqEl = document.getElementById("equip");
+equip.forEach(e => {
+  const div = document.createElement("div");
+  div.className = "equip";
+  const cnt = e.single
+    ? `${e.work} <small>скв.${e.note ? " · " + e.note : ""}</small>`
+    : `${e.work} <small>/ ${e.total}</small>`;
+  div.innerHTML = `
+    <span class="name"><span class="dot-status ${e.st}"></span>${e.name}</span>
+    <span class="count">${cnt}</span>`;
+  eqEl.appendChild(div);
+});
+
+/* --- 4.5 Оперативные события --- */
+const events = [
+  { lvl: "crit", icon: "⚠", desc: "Аварийный останов ЭЦН, падение дебита", where: "Куст 14 · скв. 1427", time: "03:48" },
+  { lvl: "warn", icon: "🔧", desc: "Плановый КРС — смена ЭЦН", where: "Куст 9 · скв. 0911", time: "08:00" },
+  { lvl: "warn", icon: "💧", desc: "Рост обводнённости до 92%", where: "Куст 21 · скв. 2103", time: "21:15" },
+  { lvl: "info", icon: "▲", desc: "Ввод скважины из бурения, дебит 38 т/сут", where: "Куст 30 · скв. 3005", time: "11:30" },
+  { lvl: "info", icon: "✓", desc: "Завершён ТО нагнетательного фонда", where: "Куст 7", time: "16:40" },
+];
+const evEl = document.getElementById("events");
+events.forEach(e => {
+  const div = document.createElement("div");
+  div.className = "event " + e.lvl;
+  div.innerHTML = `
+    <div class="icon">${e.icon}</div>
+    <div class="body">
+      <div class="desc">${e.desc}</div>
+      <div class="meta">${e.where}</div>
+    </div>
+    <div class="time">${e.time}</div>`;
+  evEl.appendChild(div);
+});
+document.getElementById("ev-count").textContent = events.length + " за сутки";
+
+/* --- 4.6 ППД / Закачка --- */
+const ppd = [
+  { lbl: "Объём закачки воды", val: "11 280", unit: "м³/сут" },
+  { lbl: "Компенсация отбора", val: "104", unit: "%" },
+  { lbl: "Нагнет. скв. в работе", val: "48 / 54", unit: "" },
+  { lbl: "Среднее пластовое давл.", val: "16.2", unit: "МПа" },
+  { lbl: "Темп падения пласт. давл.", val: "−0.18", unit: "МПа/мес" },
+];
+const ppdEl = document.getElementById("ppd");
+ppd.forEach(p => {
+  const tr = document.createElement("tr");
+  tr.innerHTML = `<td class="lbl">${p.lbl}</td><td class="val">${p.val}${p.unit ? ` <small>${p.unit}</small>` : ""}</td>`;
+  ppdEl.appendChild(tr);
+});
+</script>
+</body>
+</html>
